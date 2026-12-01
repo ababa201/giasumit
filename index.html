@@ -7,29 +7,27 @@
     body { margin: 0; overflow: hidden; background: #eef2f5; font-family: sans-serif; }
     #status {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      background: rgba(0,0,0,0.7); color: #fff; padding: 12px 20px; border-radius: 20px;
-      font-size: 14px; text-align: center;
+      background: rgba(0,0,0,0.8); color: #fff; padding: 15px 22px; border-radius: 16px;
+      font-size: 14px; text-align: center; max-width: 85%; line-height: 1.5;
     }
   </style>
 </head>
 <body>
-  <div id="status">Đang tải Gia Sư Mít 3D... 0%</div>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com",
-        "three/addons/": "https://unpkg.com",
-        "@pixiv/three-vrm": "https://unpkg.com"
-      }
-    }
+  <div id="status">Đang kết nối thư viện 3D...</div>
+  <script>
+    window.onerror = function(msg) {
+      document.getElementById('status').innerText = 'Lỗi hệ thống: ' + msg;
+    };
   </script>
   <script type="module">
-    import * as THREE from 'three';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+    import * as THREE from 'https://esm.sh';
+    import { GLTFLoader } from 'https://esm.sh/examples/jsm/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'https://esm.sh/examples/jsm/controls/OrbitControls.js';
+    import { VRMLoaderPlugin, VRMUtils } from 'https://esm.sh';
 
     const statusEl = document.getElementById('status');
+    statusEl.innerText = 'Đang tải nhân vật Gia Sư Mít (15MB)...';
+
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(window.devicePixelRatio);
@@ -72,11 +70,13 @@
         if (progress.total > 0) {
           const percent = Math.round((progress.loaded / progress.total) * 100);
           statusEl.innerText = `Đang tải Gia Sư Mít 3D... ${percent}%`;
+        } else {
+          const mb = (progress.loaded / (1024 * 1024)).toFixed(1);
+          statusEl.innerText = `Đang tải Gia Sư Mít 3D... (${mb} MB)`;
         }
       },
       (error) => {
-        statusEl.innerText = 'Lỗi tải file: ' + error.message;
-        console.error(error);
+        statusEl.innerText = 'Lỗi tải file avatar.vrm: ' + error.message;
       }
     );
 
